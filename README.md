@@ -1,183 +1,116 @@
-# SolarPower-Forecating-System-ML
-Built a machine learning model to forecast solar power generation using historical photovoltaic plant data. Applied feature engineering and compared multiple regression algorithms, achieving an R² score of approximately 0.89 using Random Forest Regression. Developed a Flask web application for real-time power prediction.
+# Solar Power Forecasting System
 
-# ☀️ Solar Power Generation Forecasting System
+A machine learning project that estimates the AC power output of a solar plant inverter from the hour, day and month. It compares three regression models and includes a small Flask web app for trying predictions.
 
-## 📌 Project Overview
+This is a learning project. Please read [Limitations](#limitations) before using the results.
 
-The Solar Power Generation Forecasting System is a Machine Learning-based application that predicts solar power generation using historical solar plant data. The project helps estimate future power output, enabling better energy management and planning for solar power plants.
+## Features
 
-The system analyzes various factors such as AC Power, DC Power, Daily Yield, and Total Yield to generate accurate predictions using regression algorithms.
+- Cleans the plant data and creates time features
+- Trains Decision Tree, K-Nearest Neighbors (KNN) and Random Forest models
+- Tests the models with a random split and with a time-based split
+- Gives a prediction in the browser from an hour, day and month
 
----
+## Dataset
 
-## 🚀 Features
+`data/solar_data.csv` has 68,778 readings from 22 inverters at one solar plant, taken every 15 minutes from 15 May 2020 to 17 June 2020.
 
-- Data Cleaning and Preprocessing
-- Feature Engineering from Time-Series Data
-- Exploratory Data Analysis (EDA)
-- Multiple Machine Learning Models Comparison
-- Solar Power Output Prediction
-- Performance Evaluation using Regression Metrics
-- User-Friendly Web Interface using Flask
-- Real-Time Prediction Capability
+- **Inputs:** `hour`, `day`, `month`, `is_day` (1 from 6:00 to 18:59, otherwise 0)
+- **Target:** `AC_POWER` for one inverter
 
----
+DC power and yield columns are not used as inputs. Rows where AC power is zero (mostly night) are removed before training.
 
-## 🛠️ Technologies Used
+## Results
 
-### Programming Language
-- Python
+**Random 80/20 split**
 
-### Libraries
-- Pandas
-- NumPy
-- Matplotlib
-- Scikit-learn
-- Joblib
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| Decision Tree | 143.82 | 190.28 | 0.736 |
+| KNN | 103.42 | 150.41 | 0.835 |
+| **Random Forest** | **99.61** | **136.22** | **0.864** |
+| Hourly average (baseline) | 143.49 | 187.40 | 0.743 |
 
-### Web Framework
-- Flask
+**Time-based split** (train on earlier days, test on the last 7 days)
 
-### Development Tools
-- Jupyter Notebook
-- VS Code
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| Decision Tree | 148.16 | 197.58 | 0.665 |
+| KNN | 202.52 | 284.15 | 0.307 |
+| Random Forest | 146.67 | 195.78 | 0.671 |
+| **Hourly average (baseline)** | **144.41** | **191.34** | **0.686** |
 
-### Version Control
-- Git
-- GitHub
+The random split gives higher scores because readings from the same day and hour are in both the training and test data. The time-based split is closer to real forecasting. There, the models do not beat a simple hourly average yet.
 
----
+You can get these numbers again with `python src/evaluate.py`.
 
-## 📊 Machine Learning Models Used
+## Project structure
 
-1. Decision Tree Regressor
-2. K-Nearest Neighbors (KNN)
-3. Random Forest Regressor
-
-After comparing the performance of all models, Random Forest Regressor provided the best prediction accuracy.
-
----
-
-## 📈 Model Evaluation
-
-Evaluation Metrics Used:
-
-- Mean Absolute Error (MAE)
-- Mean Squared Error (MSE)
-- Root Mean Squared Error (RMSE)
-- R² Score
-
-### Results
-
-| Model | Performance |
-|---------|------------|
-| Decision Tree | Good |
-| KNN Regressor | Better |
-| Random Forest Regressor | Best |
-
-Achieved approximately **86%–89% prediction accuracy (R² Score)** using Random Forest Regression.
-
----
-
-## 📂 Project Structure
-
-```text
-Solar-Power-Forecasting-System/
-│
-├── dataset/
-├── notebooks/
-├── static/
+```
+├── data/
+│   └── solar_data.csv
+├── src/
+│   ├── data_preprocessing.py   # data cleaning
+│   ├── decisionTree.py         # trains the Decision Tree
+│   ├── knn.py                  # trains KNN
+│   ├── model_training.py       # trains the Random Forest
+│   └── evaluate.py             # compares all models
 ├── templates/
-├── app.py
-├── model.pkl
-├── requirements.txt
-├── README.md
-└── screenshots/
+│   └── index.html
+├── app.py                      # Flask web app
+├── model.pkl                   # Random Forest used by the app
+├── decision_tree_model.pkl
+├── knn_model.pkl
+└── requirements.txt
 ```
 
----
+## Setup
 
-## ⚙️ Installation & Setup
-
-### Clone Repository
+You need Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/Aditya4210/SolarPower-Forecating-System-ML.git
+cd SolarPower-Forecating-System-ML
+python -m venv venv
 ```
 
-### Navigate to Project Folder
+Activate the environment:
 
 ```bash
-cd SolarPower-Forecating-System-ML
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # Linux or macOS
 ```
 
-### Install Dependencies
+Install the packages and start the app:
 
 ```bash
 pip install -r requirements.txt
-```
-
-### Run Application
-
-```bash
 python app.py
 ```
 
-Open your browser and visit:
+Then open http://localhost:5000 in your browser.
 
-```text
-http://localhost:5000
-```
+Run all scripts from the project root, for example `python src/model_training.py`.
 
----
+## Limitations
 
-## 📷 Screenshots
+- The data covers only about one month from one plant, so predictions for other months or plants are not reliable.
+- The models do not use weather data such as sunlight or temperature.
+- Night readings are not in the training data, so the app can show a small power value at night when it should be zero.
+- The app runs in Flask debug mode, so use it only on your own computer.
 
-### Home Page
-(Add Screenshot Here)
+## Future work
 
-### Prediction Page
-(Add Screenshot Here)
+- Add sunlight and temperature data
+- Add recent power readings as inputs
+- Return zero for night hours
+- Test on more months and more plants
 
-### Model Performance Graph
-(Add Screenshot Here)
+## License
 
----
+The code is under the [MIT License](LICENSE). The license does not cover the dataset, which belongs to its original publisher.
 
-## 💡 Future Enhancements
+## Author
 
-- Weather API Integration
-- Deep Learning Models (LSTM)
-- Live Solar Plant Monitoring Dashboard
-- Cloud Deployment
-- Mobile Application Support
-
----
-
-## 🎯 Learning Outcomes
-
-Through this project, I gained hands-on experience in:
-
-- Data Preprocessing
-- Feature Engineering
-- Machine Learning Model Development
-- Regression Analysis
-- Flask Web Development
-- Git & GitHub Version Control
-
----
-
-## 👨‍💻 Author
-
-**Aditya Kumar Pal**
-
-M.Tech Computer Science & Engineering
-
-GitHub: https://github.com/Aditya4210
-
----
-
-## ⭐ Support
-
-If you found this project useful, please consider giving it a ⭐ on GitHub.
+Aditya Kumar Pal, M.Tech Computer Science and Engineering
+[github.com/Aditya4210](https://github.com/Aditya4210)
