@@ -69,8 +69,8 @@ You can get these numbers again with `python src/evaluate.py`.
 You need Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/Aditya4210/SolarPower-Forecating-System-ML.git
-cd SolarPower-Forecating-System-ML
+git clone https://github.com/Aditya4210/SolarPower-Forecasting-System-ML.git
+cd SolarPower-Forecasting-System-ML
 python -m venv venv
 ```
 
